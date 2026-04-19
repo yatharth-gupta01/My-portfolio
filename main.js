@@ -521,27 +521,52 @@ function initContactForm() {
   const success = $('#form-success');
   if (!form) return;
 
+  // ─────────────────────────────────────────────────────
+  // FORMSPREE SETUP:
+  // 1. Go to https://formspree.io and sign up (free)
+  // 2. Click "New Form" → name it "Portfolio Contact"
+  // 3. Copy the endpoint ID (the part after /f/)
+  // 4. Replace YOUR_FORMSPREE_ID below with that ID
+  // ─────────────────────────────────────────────────────
+  const FORMSPREE_ENDPOINT = 'https://formspree.io/f/mgoryrla';
+
   form.addEventListener('submit', async e => {
     e.preventDefault();
 
     const btnText    = submit.querySelector('.btn-text');
     const btnLoading = submit.querySelector('.btn-loading');
 
-    // Show loading
+    // Show loading spinner
     btnText.style.display    = 'none';
     btnLoading.style.display = 'inline-flex';
     submit.disabled          = true;
 
-    // Simulate send (integrate EmailJS / Formspree for real sending)
-    await new Promise(r => setTimeout(r, 1800));
+    try {
+      const data = new FormData(form);
 
-    btnText.style.display    = 'inline-flex';
-    btnLoading.style.display = 'none';
-    submit.disabled          = false;
-    success.style.display    = 'flex';
-    form.reset();
+      const response = await fetch(FORMSPREE_ENDPOINT, {
+        method:  'POST',
+        body:    data,
+        headers: { 'Accept': 'application/json' }
+      });
 
-    setTimeout(() => { success.style.display = 'none'; }, 5000);
+      if (response.ok) {
+        // Success — show confirmation, reset form
+        success.style.display = 'flex';
+        form.reset();
+        setTimeout(() => { success.style.display = 'none'; }, 6000);
+      } else {
+        const json = await response.json();
+        const msg  = json.errors ? json.errors.map(e => e.message).join(', ') : 'Something went wrong. Please try again.';
+        alert('Message not sent: ' + msg);
+      }
+    } catch (err) {
+      alert('Network error. Please check your connection and try again.');
+    } finally {
+      btnText.style.display    = 'inline-flex';
+      btnLoading.style.display = 'none';
+      submit.disabled          = false;
+    }
   });
 }
 
@@ -622,7 +647,106 @@ function initProjectCardHover() {
 }
 
 // ─────────────────────────────────────────────────────────────────────
-// 22. INIT ALL
+// 22. WHATSAPP WIDGET
+// ─────────────────────────────────────────────────────────────────────
+function initWhatsApp() {
+  const fab     = $('#wa-fab');
+  const popup   = $('#wa-popup');
+  const closeBtn= $('#wa-close');
+  const sendBtn = $('#wa-send');
+  const phoneEl = $('#wa-phone');
+  const msgEl   = $('#wa-message');
+  const errorEl = $('#wa-error');
+  const badge   = $('#wa-badge');
+
+  // ── Your WhatsApp number (country code + number, no + or spaces) ──
+  const MY_WA_NUMBER = '917617787544';
+
+  if (!fab || !popup) return;
+
+  let isOpen = false;
+
+  function openPopup() {
+    isOpen = true;
+    popup.classList.add('open');
+    fab.setAttribute('aria-expanded', 'true');
+    // Remove badge once opened
+    if (badge) {
+      badge.style.animation = 'none';
+      badge.style.transform = 'scale(0)';
+      badge.style.opacity   = '0';
+      setTimeout(() => badge.remove(), 300);
+    }
+    // Focus first input for accessibility
+    setTimeout(() => phoneEl && phoneEl.focus(), 350);
+  }
+
+  function closePopup() {
+    isOpen = false;
+    popup.classList.remove('open');
+    fab.setAttribute('aria-expanded', 'false');
+    hideError();
+  }
+
+  function showError() {
+    errorEl.style.display = 'flex';
+    phoneEl.style.borderColor = '#f87171';
+    msgEl.style.borderColor   = '#f87171';
+  }
+
+  function hideError() {
+    errorEl.style.display = 'none';
+    phoneEl.style.borderColor = '';
+    msgEl.style.borderColor   = '';
+  }
+
+  // ── Build WhatsApp URL and open in new tab ──
+  function sendWhatsApp() {
+    const phone   = phoneEl.value.trim();
+    const message = msgEl.value.trim();
+
+    if (!phone || !message) {
+      showError();
+      return;
+    }
+    hideError();
+
+    const prefilledText =
+      `Hi Yatharth, I visited your portfolio. My number is ${phone}. Message: ${message}`;
+
+    const url = `https://wa.me/${MY_WA_NUMBER}?text=${encodeURIComponent(prefilledText)}`;
+    window.open(url, '_blank', 'noopener,noreferrer');
+
+    // Reset after send
+    phoneEl.value = '';
+    msgEl.value   = '';
+    setTimeout(closePopup, 400);
+  }
+
+  // Event listeners
+  fab.addEventListener('click', () => isOpen ? closePopup() : openPopup());
+  closeBtn.addEventListener('click', closePopup);
+  sendBtn.addEventListener('click', sendWhatsApp);
+
+  // Clear error on typing
+  phoneEl.addEventListener('input', hideError);
+  msgEl.addEventListener('input', hideError);
+
+  // Send on Enter (Ctrl + Enter in textarea)
+  phoneEl.addEventListener('keydown', e => { if (e.key === 'Enter') sendWhatsApp(); });
+  msgEl.addEventListener('keydown',   e => { if (e.key === 'Enter' && e.ctrlKey) sendWhatsApp(); });
+
+  // Close when clicking outside
+  document.addEventListener('click', e => {
+    if (isOpen && !e.target.closest('#wa-widget')) closePopup();
+  });
+
+  // Close on Escape
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && isOpen) closePopup(); });
+}
+
+// ─────────────────────────────────────────────────────────────────────
+// 23. INIT ALL
 // ─────────────────────────────────────────────────────────────────────
 document.addEventListener('DOMContentLoaded', () => {
   initScrollReveal();
@@ -640,6 +764,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initHeroParticles();
   initFooterLinks();
   initProjectCardHover();
+  initWhatsApp();
 
   // Mark all project cards visible initially
   setTimeout(() => {
@@ -648,3 +773,4 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }, 200);
 });
+

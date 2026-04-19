@@ -120,7 +120,7 @@
           <span>View My Work</span>
           <i class="fas fa-arrow-right"></i>
         </a>
-        <a href="assets/resume.pdf" download class="btn btn-ghost magnetic" id="hero-resume-btn">
+        <a href="resume.pdf" download class="btn btn-ghost magnetic" id="hero-resume-btn">
           <span>Download Resume</span>
           <i class="fas fa-download"></i>
         </a>
@@ -174,7 +174,7 @@
             <div class="profile-card">
               <div class="profile-glow"></div>
               <div class="profile-img-wrap">
-                <img src="assets/profile.jpg" alt="Yatharth Gupta - B.Tech CS Student" class="profile-img" onerror="this.src='https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&h=400&fit=crop&crop=face'" />
+                <img src="profile.jpg" alt="Yatharth Gupta - B.Tech CS Student" class="profile-img" onerror="this.src='https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&h=400&fit=crop&crop=face'" />
                 <div class="profile-ring"></div>
               </div>
               <div class="profile-info">
@@ -640,7 +640,7 @@
             <div class="resume-hl"><i class="fas fa-check-circle"></i> Latest Projects Included</div>
             <div class="resume-hl"><i class="fas fa-check-circle"></i> Certifications &amp; Awards</div>
           </div>
-          <a href="assets/resume.pdf" download class="btn btn-primary resume-dl-btn" id="download-resume">
+          <a href="resume.pdf" download class="btn btn-primary resume-dl-btn" id="download-resume">
             <i class="fas fa-download"></i>
             <span>Download Resume</span>
             <div class="btn-shimmer"></div>
@@ -789,7 +789,76 @@
   <!-- Vanilla Tilt -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/vanilla-tilt/1.8.1/vanilla-tilt.min.js"></script>
 
+  <!-- ============================================================
+       WHATSAPP WIDGET — Floating button + popup
+  ============================================================ -->
+  <div class="wa-widget" id="wa-widget">
+
+    <!-- Popup card -->
+    <div class="wa-popup" id="wa-popup" role="dialog" aria-modal="true" aria-label="WhatsApp contact">
+      <!-- Header -->
+      <div class="wa-popup-header">
+        <div class="wa-avatar"><i class="fab fa-whatsapp"></i></div>
+        <div class="wa-header-info">
+          <div class="wa-header-name">Yatharth Gupta</div>
+          <div class="wa-header-status">
+            <span class="wa-status-dot"></span> Typically replies fast
+          </div>
+        </div>
+        <button class="wa-close-btn" id="wa-close" aria-label="Close WhatsApp chat">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+
+      <!-- Body -->
+      <div class="wa-popup-body">
+        <div class="wa-intro-bubble">
+          👋 Hi there! Feel free to drop your number and message — I'll get back to you on WhatsApp!
+        </div>
+
+        <div class="wa-form-group">
+          <label class="wa-label" for="wa-phone">Your Phone Number</label>
+          <input
+            type="tel"
+            id="wa-phone"
+            class="wa-input"
+            placeholder="+91 98765 43210"
+            autocomplete="tel"
+          />
+        </div>
+
+        <div class="wa-form-group">
+          <label class="wa-label" for="wa-message">Your Message</label>
+          <textarea
+            id="wa-message"
+            class="wa-input wa-textarea"
+            placeholder="Hi Yatharth, I visited your portfolio and wanted to..."
+            rows="3"
+          ></textarea>
+        </div>
+
+        <p class="wa-error" id="wa-error">
+          <i class="fas fa-exclamation-circle"></i> Please fill in both fields.
+        </p>
+
+        <button class="wa-send-btn" id="wa-send">
+          <i class="fab fa-whatsapp"></i> Send on WhatsApp
+        </button>
+      </div>
+    </div><!-- /wa-popup -->
+
+    <!-- FAB trigger -->
+    <button class="wa-fab" id="wa-fab" aria-label="Open WhatsApp chat" aria-expanded="false" aria-controls="wa-popup">
+      <i class="fab fa-whatsapp"></i>
+      <span class="wa-badge" id="wa-badge" aria-label="1 new message">1</span>
+    </button>
+
+  </div><!-- /wa-widget -->
+
   <!-- Main JS -->
   <script src="main.js"></script>
+
 </body>
 </html>
+
+
